@@ -48,6 +48,20 @@
 
 
 /*
+ * Support for 32-bit and 64-bit MEX files
+ */
+#ifndef mwSize
+#  define mwSize int
+#endif
+#ifndef mwIndex
+#  define mwIndex int
+#endif
+#ifndef mwSignedIndex
+#  define mwSignedIndex int
+#endif
+
+
+/*
  * Records for call profile.
  */
 int* mexprofrecord_= NULL;
@@ -115,7 +129,7 @@ double mxWrapGetScalar(const mxArray* a, const char** e)
 char* mxWrapGetString(const mxArray* a, const char** e)
 {
     char* s;
-    int slen;
+    mwSize slen;
     if (!a || (!mxIsChar(a) && mxGetM(a)*mxGetN(a) > 0)) {
         *e = "Invalid string argument";
         return NULL;
@@ -134,8 +148,8 @@ char* mxWrapGetString(const mxArray* a, const char** e)
 T* func(const mxArray* a, const char** e)     \
 { \
     T* array; \
-    int arraylen; \
-    int i; \
+    mwSize arraylen; \
+    mwIndex i; \
     T* p; \
     double* q; \
     if (!a || mxGetClassID(a) != mxDOUBLE_CLASS) { \
@@ -153,9 +167,9 @@ T* func(const mxArray* a, const char** e)     \
 
 
 #define mxWrapCopyDef(func, T) \
-void func(mxArray* a, const T* q, int n) \
+void func(mxArray* a, const T* q, mwSize n) \
 { \
-    int i; \
+    mwIndex i; \
     double* p = mxGetPr(a); \
     for (i = 0; i < n; ++i) \
         *p++ = *q++; \
@@ -163,9 +177,9 @@ void func(mxArray* a, const T* q, int n) \
 
 
 #define mxWrapReturnDef(func, T) \
-mxArray* func(const T* q, int m, int n) \
+mxArray* func(const T* q, mwSize m, mwSize n) \
 { \
-    int i; \
+    mwIndex i; \
     double* p; \
     if (!q) { \
         return mxCreateDoubleMatrix(0,0, mxREAL); \
@@ -192,8 +206,8 @@ void func(T* z, const mxArray* a) \
 T* func(const mxArray* a, const char** e) \
 { \
     T* array; \
-    int arraylen; \
-    int i; \
+    mwSize arraylen; \
+    mwIndex i; \
     T* p; \
     double* qr; \
     double* qi; \
@@ -217,9 +231,9 @@ T* func(const mxArray* a, const char** e) \
 
 
 #define mxWrapCopyZDef(func, T, real, imag) \
-void func(mxArray* a, const T* q, int n) \
+void func(mxArray* a, const T* q, mwSize n) \
 { \
-    int i; \
+    mwIndex i; \
     double* pr = mxGetPr(a); \
     double* pi = mxGetPi(a); \
     for (i = 0; i < n; ++i) { \
@@ -231,9 +245,9 @@ void func(mxArray* a, const T* q, int n) \
 
 
 #define mxWrapReturnZDef(func, T, real, imag) \
-mxArray* func(const T* q, int m, int n) \
+mxArray* func(const T* q, mwSize m, mwSize n) \
 { \
-    int i; \
+    mwIndex i; \
     double* pr; \
     double* pi; \
     if (!q) { \
@@ -282,6 +296,15 @@ mxWrapReturnDef  (mxWrapReturn_int,   int)
 mxWrapGetArrayDef(mxWrapGetArray_long, long)
 mxWrapCopyDef    (mxWrapCopy_long,     long)
 mxWrapReturnDef  (mxWrapReturn_long,   long)
+mxWrapGetArrayDef(mxWrapGetArray_mwIndex, mwIndex)
+mxWrapCopyDef    (mxWrapCopy_mwIndex,     mwIndex)
+mxWrapReturnDef  (mxWrapReturn_mwIndex,   mwIndex)
+mxWrapGetArrayDef(mxWrapGetArray_mwSignedIndex, mwSignedIndex)
+mxWrapCopyDef    (mxWrapCopy_mwSignedIndex,     mwSignedIndex)
+mxWrapReturnDef  (mxWrapReturn_mwSignedIndex,   mwSignedIndex)
+mxWrapGetArrayDef(mxWrapGetArray_mwSize, mwSize)
+mxWrapCopyDef    (mxWrapCopy_mwSize,     mwSize)
+mxWrapReturnDef  (mxWrapReturn_mwSize,   mwSize)
 mxWrapGetArrayDef(mxWrapGetArray_size_t, size_t)
 mxWrapCopyDef    (mxWrapCopy_size_t,     size_t)
 mxWrapReturnDef  (mxWrapReturn_size_t,   size_t)
@@ -318,6 +341,9 @@ mxWrapReturnZDef   (mxWrapReturn_dcomplex, dcomplex,
 #define MWF77_nufft1d1f90 NUFFT1D1F90
 #define MWF77_nufft1d2f90 NUFFT1D2F90
 #define MWF77_nufft1d3f90 NUFFT1D3F90
+#define MWF77_nufft1d1vf90 NUFFT1D1VF90
+#define MWF77_nufft1d2vf90 NUFFT1D2VF90
+#define MWF77_nufft1d3vf90 NUFFT1D3VF90
 #elif defined(MWF77_UNDERSCORE1)
 #define MWF77_dirft1d1 dirft1d1_
 #define MWF77_dirft1d2 dirft1d2_
@@ -325,6 +351,9 @@ mxWrapReturnZDef   (mxWrapReturn_dcomplex, dcomplex,
 #define MWF77_nufft1d1f90 nufft1d1f90_
 #define MWF77_nufft1d2f90 nufft1d2f90_
 #define MWF77_nufft1d3f90 nufft1d3f90_
+#define MWF77_nufft1d1vf90 nufft1d1vf90_
+#define MWF77_nufft1d2vf90 nufft1d2vf90_
+#define MWF77_nufft1d3vf90 nufft1d3vf90_
 #else /* f2c convention */
 #define MWF77_dirft1d1 dirft1d1_
 #define MWF77_dirft1d2 dirft1d2_
@@ -332,6 +361,9 @@ mxWrapReturnZDef   (mxWrapReturn_dcomplex, dcomplex,
 #define MWF77_nufft1d1f90 nufft1d1f90_
 #define MWF77_nufft1d2f90 nufft1d2f90_
 #define MWF77_nufft1d3f90 nufft1d3f90_
+#define MWF77_nufft1d1vf90 nufft1d1vf90_
+#define MWF77_nufft1d2vf90 nufft1d2vf90_
+#define MWF77_nufft1d3vf90 nufft1d3vf90_
 #endif
 
 #ifdef __cplusplus
@@ -348,6 +380,9 @@ MWF77_RETURN MWF77_dirft1d3(int*, double*, dcomplex*, int*, int*, double*, dcomp
 MWF77_RETURN MWF77_nufft1d1f90(int*, double*, dcomplex*, int*, double*, int*, dcomplex*, int*);
 MWF77_RETURN MWF77_nufft1d2f90(int*, double*, dcomplex*, int*, double*, int*, dcomplex*, int*);
 MWF77_RETURN MWF77_nufft1d3f90(int*, double*, dcomplex*, int*, double*, int*, double*, dcomplex*, int*);
+MWF77_RETURN MWF77_nufft1d1vf90(int*, int*, double*, dcomplex*, int*, double*, int*, dcomplex*, int*);
+MWF77_RETURN MWF77_nufft1d2vf90(int*, int*, double*, dcomplex*, int*, double*, int*, dcomplex*, int*);
+MWF77_RETURN MWF77_nufft1d3vf90(int*, int*, double*, dcomplex*, int*, double*, int*, double*, dcomplex*, int*);
 
 #ifdef __cplusplus
 } /* end extern C */
@@ -368,13 +403,13 @@ void mexStub1(int nlhs, mxArray* plhs[],
     int*        in3_ =0; /* iflag      */
     int*        in4_ =0; /* ms         */
     dcomplex*   in5_ =0; /* fk         */
-    int         dim6_;   /* 1          */
-    int         dim7_;   /* 1          */
-    int         dim8_;   /* 1          */
+    mwSize      dim6_;   /* 1          */
+    mwSize      dim7_;   /* 1          */
+    mwSize      dim8_;   /* 1          */
 
-    dim6_ = (int) mxWrapGetScalar(prhs[6], &mw_err_txt_);
-    dim7_ = (int) mxWrapGetScalar(prhs[7], &mw_err_txt_);
-    dim8_ = (int) mxWrapGetScalar(prhs[8], &mw_err_txt_);
+    dim6_ = (mwSize) mxWrapGetScalar(prhs[6], &mw_err_txt_);
+    dim7_ = (mwSize) mxWrapGetScalar(prhs[7], &mw_err_txt_);
+    dim8_ = (mwSize) mxWrapGetScalar(prhs[8], &mw_err_txt_);
 
     if (mxGetM(prhs[0])*mxGetN(prhs[0]) != dim6_) {
         mw_err_txt_ = "Bad argument size: nj";        goto mw_err_label;
@@ -453,13 +488,13 @@ void mexStub2(int nlhs, mxArray* plhs[],
     int*        in3_ =0; /* iflag      */
     int*        in4_ =0; /* ms         */
     dcomplex*   in5_ =0; /* fk         */
-    int         dim6_;   /* 1          */
-    int         dim7_;   /* 1          */
-    int         dim8_;   /* 1          */
+    mwSize      dim6_;   /* 1          */
+    mwSize      dim7_;   /* 1          */
+    mwSize      dim8_;   /* 1          */
 
-    dim6_ = (int) mxWrapGetScalar(prhs[6], &mw_err_txt_);
-    dim7_ = (int) mxWrapGetScalar(prhs[7], &mw_err_txt_);
-    dim8_ = (int) mxWrapGetScalar(prhs[8], &mw_err_txt_);
+    dim6_ = (mwSize) mxWrapGetScalar(prhs[6], &mw_err_txt_);
+    dim7_ = (mwSize) mxWrapGetScalar(prhs[7], &mw_err_txt_);
+    dim8_ = (mwSize) mxWrapGetScalar(prhs[8], &mw_err_txt_);
 
     if (mxGetM(prhs[0])*mxGetN(prhs[0]) != dim6_) {
         mw_err_txt_ = "Bad argument size: nj";        goto mw_err_label;
@@ -539,13 +574,13 @@ void mexStub3(int nlhs, mxArray* plhs[],
     int*        in4_ =0; /* nk         */
     double*     in5_ =0; /* sk         */
     dcomplex*   in6_ =0; /* fk         */
-    int         dim7_;   /* 1          */
-    int         dim8_;   /* 1          */
-    int         dim9_;   /* 1          */
+    mwSize      dim7_;   /* 1          */
+    mwSize      dim8_;   /* 1          */
+    mwSize      dim9_;   /* 1          */
 
-    dim7_ = (int) mxWrapGetScalar(prhs[7], &mw_err_txt_);
-    dim8_ = (int) mxWrapGetScalar(prhs[8], &mw_err_txt_);
-    dim9_ = (int) mxWrapGetScalar(prhs[9], &mw_err_txt_);
+    dim7_ = (mwSize) mxWrapGetScalar(prhs[7], &mw_err_txt_);
+    dim8_ = (mwSize) mxWrapGetScalar(prhs[8], &mw_err_txt_);
+    dim9_ = (mwSize) mxWrapGetScalar(prhs[9], &mw_err_txt_);
 
     if (mxGetM(prhs[0])*mxGetN(prhs[0]) != dim7_) {
         mw_err_txt_ = "Bad argument size: nj";        goto mw_err_label;
@@ -630,17 +665,17 @@ void mexStub4(int nlhs, mxArray* plhs[],
     int*        in5_ =0; /* ms         */
     dcomplex*   in6_ =0; /* fk         */
     int*        in7_ =0; /* ier        */
-    int         dim8_;   /* 1          */
-    int         dim9_;   /* 1          */
-    int         dim10_;   /* 1          */
-    int         dim11_;   /* 1          */
-    int         dim12_;   /* 1          */
+    mwSize      dim8_;   /* 1          */
+    mwSize      dim9_;   /* 1          */
+    mwSize      dim10_;   /* 1          */
+    mwSize      dim11_;   /* 1          */
+    mwSize      dim12_;   /* 1          */
 
-    dim8_ = (int) mxWrapGetScalar(prhs[8], &mw_err_txt_);
-    dim9_ = (int) mxWrapGetScalar(prhs[9], &mw_err_txt_);
-    dim10_ = (int) mxWrapGetScalar(prhs[10], &mw_err_txt_);
-    dim11_ = (int) mxWrapGetScalar(prhs[11], &mw_err_txt_);
-    dim12_ = (int) mxWrapGetScalar(prhs[12], &mw_err_txt_);
+    dim8_ = (mwSize) mxWrapGetScalar(prhs[8], &mw_err_txt_);
+    dim9_ = (mwSize) mxWrapGetScalar(prhs[9], &mw_err_txt_);
+    dim10_ = (mwSize) mxWrapGetScalar(prhs[10], &mw_err_txt_);
+    dim11_ = (mwSize) mxWrapGetScalar(prhs[11], &mw_err_txt_);
+    dim12_ = (mwSize) mxWrapGetScalar(prhs[12], &mw_err_txt_);
 
     if (mxGetM(prhs[0])*mxGetN(prhs[0]) != dim8_) {
         mw_err_txt_ = "Bad argument size: nj";        goto mw_err_label;
@@ -742,17 +777,17 @@ void mexStub5(int nlhs, mxArray* plhs[],
     int*        in5_ =0; /* ms         */
     dcomplex*   in6_ =0; /* fk         */
     int*        in7_ =0; /* ier        */
-    int         dim8_;   /* 1          */
-    int         dim9_;   /* 1          */
-    int         dim10_;   /* 1          */
-    int         dim11_;   /* 1          */
-    int         dim12_;   /* 1          */
+    mwSize      dim8_;   /* 1          */
+    mwSize      dim9_;   /* 1          */
+    mwSize      dim10_;   /* 1          */
+    mwSize      dim11_;   /* 1          */
+    mwSize      dim12_;   /* 1          */
 
-    dim8_ = (int) mxWrapGetScalar(prhs[8], &mw_err_txt_);
-    dim9_ = (int) mxWrapGetScalar(prhs[9], &mw_err_txt_);
-    dim10_ = (int) mxWrapGetScalar(prhs[10], &mw_err_txt_);
-    dim11_ = (int) mxWrapGetScalar(prhs[11], &mw_err_txt_);
-    dim12_ = (int) mxWrapGetScalar(prhs[12], &mw_err_txt_);
+    dim8_ = (mwSize) mxWrapGetScalar(prhs[8], &mw_err_txt_);
+    dim9_ = (mwSize) mxWrapGetScalar(prhs[9], &mw_err_txt_);
+    dim10_ = (mwSize) mxWrapGetScalar(prhs[10], &mw_err_txt_);
+    dim11_ = (mwSize) mxWrapGetScalar(prhs[11], &mw_err_txt_);
+    dim12_ = (mwSize) mxWrapGetScalar(prhs[12], &mw_err_txt_);
 
     if (mxGetM(prhs[0])*mxGetN(prhs[0]) != dim8_) {
         mw_err_txt_ = "Bad argument size: nj";        goto mw_err_label;
@@ -855,17 +890,17 @@ void mexStub6(int nlhs, mxArray* plhs[],
     double*     in6_ =0; /* sk         */
     dcomplex*   in7_ =0; /* fk         */
     int*        in8_ =0; /* ier        */
-    int         dim9_;   /* 1          */
-    int         dim10_;   /* 1          */
-    int         dim11_;   /* 1          */
-    int         dim12_;   /* 1          */
-    int         dim13_;   /* 1          */
+    mwSize      dim9_;   /* 1          */
+    mwSize      dim10_;   /* 1          */
+    mwSize      dim11_;   /* 1          */
+    mwSize      dim12_;   /* 1          */
+    mwSize      dim13_;   /* 1          */
 
-    dim9_ = (int) mxWrapGetScalar(prhs[9], &mw_err_txt_);
-    dim10_ = (int) mxWrapGetScalar(prhs[10], &mw_err_txt_);
-    dim11_ = (int) mxWrapGetScalar(prhs[11], &mw_err_txt_);
-    dim12_ = (int) mxWrapGetScalar(prhs[12], &mw_err_txt_);
-    dim13_ = (int) mxWrapGetScalar(prhs[13], &mw_err_txt_);
+    dim9_ = (mwSize) mxWrapGetScalar(prhs[9], &mw_err_txt_);
+    dim10_ = (mwSize) mxWrapGetScalar(prhs[10], &mw_err_txt_);
+    dim11_ = (mwSize) mxWrapGetScalar(prhs[11], &mw_err_txt_);
+    dim12_ = (mwSize) mxWrapGetScalar(prhs[12], &mw_err_txt_);
+    dim13_ = (mwSize) mxWrapGetScalar(prhs[13], &mw_err_txt_);
 
     if (mxGetM(prhs[0])*mxGetN(prhs[0]) != dim9_) {
         mw_err_txt_ = "Bad argument size: nj";        goto mw_err_label;
@@ -954,6 +989,389 @@ mw_err_label:
         mexErrMsgTxt(mw_err_txt_);
 }
 
+/* ---- nufft1d.mw: 282 ----
+ * nufft1d1vf90(int[1] nvec, int[1] nj, double[] xj, dcomplex[] cj, int[1] iflag, double[1] eps, int[1] ms, inout dcomplex[] fk, inout int[1] ier);
+ */
+const char* stubids7_ = "nufft1d1vf90(i int[x], i int[x], i double[], i dcomplex[], i int[x], i double[x], i int[x], io dcomplex[], io int[x])";
+
+void mexStub7(int nlhs, mxArray* plhs[],
+              int nrhs, const mxArray* prhs[])
+{
+    const char* mw_err_txt_ = 0;
+    int*        in0_ =0; /* nvec       */
+    int*        in1_ =0; /* nj         */
+    double*     in2_ =0; /* xj         */
+    dcomplex*   in3_ =0; /* cj         */
+    int*        in4_ =0; /* iflag      */
+    double*     in5_ =0; /* eps        */
+    int*        in6_ =0; /* ms         */
+    dcomplex*   in7_ =0; /* fk         */
+    int*        in8_ =0; /* ier        */
+    mwSize      dim9_;   /* 1          */
+    mwSize      dim10_;   /* 1          */
+    mwSize      dim11_;   /* 1          */
+    mwSize      dim12_;   /* 1          */
+    mwSize      dim13_;   /* 1          */
+    mwSize      dim14_;   /* 1          */
+
+    dim9_ = (mwSize) mxWrapGetScalar(prhs[9], &mw_err_txt_);
+    dim10_ = (mwSize) mxWrapGetScalar(prhs[10], &mw_err_txt_);
+    dim11_ = (mwSize) mxWrapGetScalar(prhs[11], &mw_err_txt_);
+    dim12_ = (mwSize) mxWrapGetScalar(prhs[12], &mw_err_txt_);
+    dim13_ = (mwSize) mxWrapGetScalar(prhs[13], &mw_err_txt_);
+    dim14_ = (mwSize) mxWrapGetScalar(prhs[14], &mw_err_txt_);
+
+    if (mxGetM(prhs[0])*mxGetN(prhs[0]) != dim9_) {
+        mw_err_txt_ = "Bad argument size: nvec";        goto mw_err_label;
+    }
+
+    if (mxGetM(prhs[1])*mxGetN(prhs[1]) != dim10_) {
+        mw_err_txt_ = "Bad argument size: nj";        goto mw_err_label;
+    }
+
+    if (mxGetM(prhs[4])*mxGetN(prhs[4]) != dim11_) {
+        mw_err_txt_ = "Bad argument size: iflag";        goto mw_err_label;
+    }
+
+    if (mxGetM(prhs[5])*mxGetN(prhs[5]) != dim12_) {
+        mw_err_txt_ = "Bad argument size: eps";        goto mw_err_label;
+    }
+
+    if (mxGetM(prhs[6])*mxGetN(prhs[6]) != dim13_) {
+        mw_err_txt_ = "Bad argument size: ms";        goto mw_err_label;
+    }
+
+    if (mxGetM(prhs[8])*mxGetN(prhs[8]) != dim14_) {
+        mw_err_txt_ = "Bad argument size: ier";        goto mw_err_label;
+    }
+
+    if (mxGetM(prhs[0])*mxGetN(prhs[0]) != 0) {
+        in0_ = mxWrapGetArray_int(prhs[0], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in0_ = NULL;
+    if (mxGetM(prhs[1])*mxGetN(prhs[1]) != 0) {
+        in1_ = mxWrapGetArray_int(prhs[1], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in1_ = NULL;
+    if (mxGetM(prhs[2])*mxGetN(prhs[2]) != 0) {
+        in2_ = mxGetPr(prhs[2]);
+    } else
+        in2_ = NULL;
+    if (mxGetM(prhs[3])*mxGetN(prhs[3]) != 0) {
+        in3_ = mxWrapGetArray_dcomplex(prhs[3], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in3_ = NULL;
+    if (mxGetM(prhs[4])*mxGetN(prhs[4]) != 0) {
+        in4_ = mxWrapGetArray_int(prhs[4], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in4_ = NULL;
+    if (mxGetM(prhs[5])*mxGetN(prhs[5]) != 0) {
+        in5_ = mxGetPr(prhs[5]);
+    } else
+        in5_ = NULL;
+    if (mxGetM(prhs[6])*mxGetN(prhs[6]) != 0) {
+        in6_ = mxWrapGetArray_int(prhs[6], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in6_ = NULL;
+    if (mxGetM(prhs[7])*mxGetN(prhs[7]) != 0) {
+        in7_ = mxWrapGetArray_dcomplex(prhs[7], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in7_ = NULL;
+    if (mxGetM(prhs[8])*mxGetN(prhs[8]) != 0) {
+        in8_ = mxWrapGetArray_int(prhs[8], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in8_ = NULL;
+    if (mexprofrecord_)
+        mexprofrecord_[7]++;
+    MWF77_nufft1d1vf90(in0_, in1_, in2_, in3_, in4_, in5_, in6_, in7_, in8_);
+    plhs[0] = mxCreateDoubleMatrix(mxGetM(prhs[7]), mxGetN(prhs[7]), mxCOMPLEX);
+    mxWrapCopy_dcomplex(plhs[0], in7_, mxGetM(prhs[7])*mxGetN(prhs[7]));
+    plhs[1] = mxCreateDoubleMatrix(dim14_, 1, mxREAL);
+    mxWrapCopy_int(plhs[1], in8_, dim14_);
+
+mw_err_label:
+    if (in0_)  mxFree(in0_);
+    if (in1_)  mxFree(in1_);
+    if (in3_)  mxFree(in3_);
+    if (in4_)  mxFree(in4_);
+    if (in6_)  mxFree(in6_);
+    if (in7_)  mxFree(in7_);
+    if (in8_)  mxFree(in8_);
+    if (mw_err_txt_)
+        mexErrMsgTxt(mw_err_txt_);
+}
+
+/* ---- nufft1d.mw: 322 ----
+ * nufft1d2vf90(int[1] nvec, int[1] nj, double[] xj, inout dcomplex[] cj, int[1] iflag, double[1] eps, int[1] ms, dcomplex[] fk, inout int[1] ier);
+ */
+const char* stubids8_ = "nufft1d2vf90(i int[x], i int[x], i double[], io dcomplex[], i int[x], i double[x], i int[x], i dcomplex[], io int[x])";
+
+void mexStub8(int nlhs, mxArray* plhs[],
+              int nrhs, const mxArray* prhs[])
+{
+    const char* mw_err_txt_ = 0;
+    int*        in0_ =0; /* nvec       */
+    int*        in1_ =0; /* nj         */
+    double*     in2_ =0; /* xj         */
+    dcomplex*   in3_ =0; /* cj         */
+    int*        in4_ =0; /* iflag      */
+    double*     in5_ =0; /* eps        */
+    int*        in6_ =0; /* ms         */
+    dcomplex*   in7_ =0; /* fk         */
+    int*        in8_ =0; /* ier        */
+    mwSize      dim9_;   /* 1          */
+    mwSize      dim10_;   /* 1          */
+    mwSize      dim11_;   /* 1          */
+    mwSize      dim12_;   /* 1          */
+    mwSize      dim13_;   /* 1          */
+    mwSize      dim14_;   /* 1          */
+
+    dim9_ = (mwSize) mxWrapGetScalar(prhs[9], &mw_err_txt_);
+    dim10_ = (mwSize) mxWrapGetScalar(prhs[10], &mw_err_txt_);
+    dim11_ = (mwSize) mxWrapGetScalar(prhs[11], &mw_err_txt_);
+    dim12_ = (mwSize) mxWrapGetScalar(prhs[12], &mw_err_txt_);
+    dim13_ = (mwSize) mxWrapGetScalar(prhs[13], &mw_err_txt_);
+    dim14_ = (mwSize) mxWrapGetScalar(prhs[14], &mw_err_txt_);
+
+    if (mxGetM(prhs[0])*mxGetN(prhs[0]) != dim9_) {
+        mw_err_txt_ = "Bad argument size: nvec";        goto mw_err_label;
+    }
+
+    if (mxGetM(prhs[1])*mxGetN(prhs[1]) != dim10_) {
+        mw_err_txt_ = "Bad argument size: nj";        goto mw_err_label;
+    }
+
+    if (mxGetM(prhs[4])*mxGetN(prhs[4]) != dim11_) {
+        mw_err_txt_ = "Bad argument size: iflag";        goto mw_err_label;
+    }
+
+    if (mxGetM(prhs[5])*mxGetN(prhs[5]) != dim12_) {
+        mw_err_txt_ = "Bad argument size: eps";        goto mw_err_label;
+    }
+
+    if (mxGetM(prhs[6])*mxGetN(prhs[6]) != dim13_) {
+        mw_err_txt_ = "Bad argument size: ms";        goto mw_err_label;
+    }
+
+    if (mxGetM(prhs[8])*mxGetN(prhs[8]) != dim14_) {
+        mw_err_txt_ = "Bad argument size: ier";        goto mw_err_label;
+    }
+
+    if (mxGetM(prhs[0])*mxGetN(prhs[0]) != 0) {
+        in0_ = mxWrapGetArray_int(prhs[0], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in0_ = NULL;
+    if (mxGetM(prhs[1])*mxGetN(prhs[1]) != 0) {
+        in1_ = mxWrapGetArray_int(prhs[1], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in1_ = NULL;
+    if (mxGetM(prhs[2])*mxGetN(prhs[2]) != 0) {
+        in2_ = mxGetPr(prhs[2]);
+    } else
+        in2_ = NULL;
+    if (mxGetM(prhs[3])*mxGetN(prhs[3]) != 0) {
+        in3_ = mxWrapGetArray_dcomplex(prhs[3], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in3_ = NULL;
+    if (mxGetM(prhs[4])*mxGetN(prhs[4]) != 0) {
+        in4_ = mxWrapGetArray_int(prhs[4], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in4_ = NULL;
+    if (mxGetM(prhs[5])*mxGetN(prhs[5]) != 0) {
+        in5_ = mxGetPr(prhs[5]);
+    } else
+        in5_ = NULL;
+    if (mxGetM(prhs[6])*mxGetN(prhs[6]) != 0) {
+        in6_ = mxWrapGetArray_int(prhs[6], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in6_ = NULL;
+    if (mxGetM(prhs[7])*mxGetN(prhs[7]) != 0) {
+        in7_ = mxWrapGetArray_dcomplex(prhs[7], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in7_ = NULL;
+    if (mxGetM(prhs[8])*mxGetN(prhs[8]) != 0) {
+        in8_ = mxWrapGetArray_int(prhs[8], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in8_ = NULL;
+    if (mexprofrecord_)
+        mexprofrecord_[8]++;
+    MWF77_nufft1d2vf90(in0_, in1_, in2_, in3_, in4_, in5_, in6_, in7_, in8_);
+    plhs[0] = mxCreateDoubleMatrix(mxGetM(prhs[3]), mxGetN(prhs[3]), mxCOMPLEX);
+    mxWrapCopy_dcomplex(plhs[0], in3_, mxGetM(prhs[3])*mxGetN(prhs[3]));
+    plhs[1] = mxCreateDoubleMatrix(dim14_, 1, mxREAL);
+    mxWrapCopy_int(plhs[1], in8_, dim14_);
+
+mw_err_label:
+    if (in0_)  mxFree(in0_);
+    if (in1_)  mxFree(in1_);
+    if (in3_)  mxFree(in3_);
+    if (in4_)  mxFree(in4_);
+    if (in6_)  mxFree(in6_);
+    if (in7_)  mxFree(in7_);
+    if (in8_)  mxFree(in8_);
+    if (mw_err_txt_)
+        mexErrMsgTxt(mw_err_txt_);
+}
+
+/* ---- nufft1d.mw: 363 ----
+ * nufft1d3vf90(int[1] nvec, int[1] nj, double[] xj, dcomplex[] cj, int[1] iflag, double[1] eps, int[1] nk, double[] sk, inout dcomplex[] fk, inout int[1] ier);
+ */
+const char* stubids9_ = "nufft1d3vf90(i int[x], i int[x], i double[], i dcomplex[], i int[x], i double[x], i int[x], i double[], io dcomplex[], io int[x])";
+
+void mexStub9(int nlhs, mxArray* plhs[],
+              int nrhs, const mxArray* prhs[])
+{
+    const char* mw_err_txt_ = 0;
+    int*        in0_ =0; /* nvec       */
+    int*        in1_ =0; /* nj         */
+    double*     in2_ =0; /* xj         */
+    dcomplex*   in3_ =0; /* cj         */
+    int*        in4_ =0; /* iflag      */
+    double*     in5_ =0; /* eps        */
+    int*        in6_ =0; /* nk         */
+    double*     in7_ =0; /* sk         */
+    dcomplex*   in8_ =0; /* fk         */
+    int*        in9_ =0; /* ier        */
+    mwSize      dim10_;   /* 1          */
+    mwSize      dim11_;   /* 1          */
+    mwSize      dim12_;   /* 1          */
+    mwSize      dim13_;   /* 1          */
+    mwSize      dim14_;   /* 1          */
+    mwSize      dim15_;   /* 1          */
+
+    dim10_ = (mwSize) mxWrapGetScalar(prhs[10], &mw_err_txt_);
+    dim11_ = (mwSize) mxWrapGetScalar(prhs[11], &mw_err_txt_);
+    dim12_ = (mwSize) mxWrapGetScalar(prhs[12], &mw_err_txt_);
+    dim13_ = (mwSize) mxWrapGetScalar(prhs[13], &mw_err_txt_);
+    dim14_ = (mwSize) mxWrapGetScalar(prhs[14], &mw_err_txt_);
+    dim15_ = (mwSize) mxWrapGetScalar(prhs[15], &mw_err_txt_);
+
+    if (mxGetM(prhs[0])*mxGetN(prhs[0]) != dim10_) {
+        mw_err_txt_ = "Bad argument size: nvec";        goto mw_err_label;
+    }
+
+    if (mxGetM(prhs[1])*mxGetN(prhs[1]) != dim11_) {
+        mw_err_txt_ = "Bad argument size: nj";        goto mw_err_label;
+    }
+
+    if (mxGetM(prhs[4])*mxGetN(prhs[4]) != dim12_) {
+        mw_err_txt_ = "Bad argument size: iflag";        goto mw_err_label;
+    }
+
+    if (mxGetM(prhs[5])*mxGetN(prhs[5]) != dim13_) {
+        mw_err_txt_ = "Bad argument size: eps";        goto mw_err_label;
+    }
+
+    if (mxGetM(prhs[6])*mxGetN(prhs[6]) != dim14_) {
+        mw_err_txt_ = "Bad argument size: nk";        goto mw_err_label;
+    }
+
+    if (mxGetM(prhs[9])*mxGetN(prhs[9]) != dim15_) {
+        mw_err_txt_ = "Bad argument size: ier";        goto mw_err_label;
+    }
+
+    if (mxGetM(prhs[0])*mxGetN(prhs[0]) != 0) {
+        in0_ = mxWrapGetArray_int(prhs[0], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in0_ = NULL;
+    if (mxGetM(prhs[1])*mxGetN(prhs[1]) != 0) {
+        in1_ = mxWrapGetArray_int(prhs[1], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in1_ = NULL;
+    if (mxGetM(prhs[2])*mxGetN(prhs[2]) != 0) {
+        in2_ = mxGetPr(prhs[2]);
+    } else
+        in2_ = NULL;
+    if (mxGetM(prhs[3])*mxGetN(prhs[3]) != 0) {
+        in3_ = mxWrapGetArray_dcomplex(prhs[3], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in3_ = NULL;
+    if (mxGetM(prhs[4])*mxGetN(prhs[4]) != 0) {
+        in4_ = mxWrapGetArray_int(prhs[4], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in4_ = NULL;
+    if (mxGetM(prhs[5])*mxGetN(prhs[5]) != 0) {
+        in5_ = mxGetPr(prhs[5]);
+    } else
+        in5_ = NULL;
+    if (mxGetM(prhs[6])*mxGetN(prhs[6]) != 0) {
+        in6_ = mxWrapGetArray_int(prhs[6], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in6_ = NULL;
+    if (mxGetM(prhs[7])*mxGetN(prhs[7]) != 0) {
+        in7_ = mxGetPr(prhs[7]);
+    } else
+        in7_ = NULL;
+    if (mxGetM(prhs[8])*mxGetN(prhs[8]) != 0) {
+        in8_ = mxWrapGetArray_dcomplex(prhs[8], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in8_ = NULL;
+    if (mxGetM(prhs[9])*mxGetN(prhs[9]) != 0) {
+        in9_ = mxWrapGetArray_int(prhs[9], &mw_err_txt_);
+        if (mw_err_txt_)
+            goto mw_err_label;
+    } else
+        in9_ = NULL;
+    if (mexprofrecord_)
+        mexprofrecord_[9]++;
+    MWF77_nufft1d3vf90(in0_, in1_, in2_, in3_, in4_, in5_, in6_, in7_, in8_, in9_);
+    plhs[0] = mxCreateDoubleMatrix(mxGetM(prhs[8]), mxGetN(prhs[8]), mxCOMPLEX);
+    mxWrapCopy_dcomplex(plhs[0], in8_, mxGetM(prhs[8])*mxGetN(prhs[8]));
+    plhs[1] = mxCreateDoubleMatrix(dim15_, 1, mxREAL);
+    mxWrapCopy_int(plhs[1], in9_, dim15_);
+
+mw_err_label:
+    if (in0_)  mxFree(in0_);
+    if (in1_)  mxFree(in1_);
+    if (in3_)  mxFree(in3_);
+    if (in4_)  mxFree(in4_);
+    if (in6_)  mxFree(in6_);
+    if (in8_)  mxFree(in8_);
+    if (in9_)  mxFree(in9_);
+    if (mw_err_txt_)
+        mexErrMsgTxt(mw_err_txt_);
+}
+
 /* ----
  */
 void mexFunction(int nlhs, mxArray* plhs[],
@@ -979,12 +1397,18 @@ void mexFunction(int nlhs, mxArray* plhs[],
         mexStub5(nlhs,plhs, nrhs-1,prhs+1);
     else if (strcmp(id, stubids6_) == 0)
         mexStub6(nlhs,plhs, nrhs-1,prhs+1);
+    else if (strcmp(id, stubids7_) == 0)
+        mexStub7(nlhs,plhs, nrhs-1,prhs+1);
+    else if (strcmp(id, stubids8_) == 0)
+        mexStub8(nlhs,plhs, nrhs-1,prhs+1);
+    else if (strcmp(id, stubids9_) == 0)
+        mexStub9(nlhs,plhs, nrhs-1,prhs+1);
     else if (strcmp(id, "*profile on*") == 0) {
         if (!mexprofrecord_) {
-            mexprofrecord_ = (int*) malloc(7 * sizeof(int));
+            mexprofrecord_ = (int*) malloc(10 * sizeof(int));
             mexLock();
         }
-        memset(mexprofrecord_, 0, 7 * sizeof(int));
+        memset(mexprofrecord_, 0, 10 * sizeof(int));
     } else if (strcmp(id, "*profile off*") == 0) {
         if (mexprofrecord_) {
             free(mexprofrecord_);
@@ -1000,6 +1424,9 @@ void mexFunction(int nlhs, mxArray* plhs[],
         mexPrintf("%d calls to nufft1d.mw:160\n", mexprofrecord_[4]);
         mexPrintf("%d calls to nufft1d.mw:198\n", mexprofrecord_[5]);
         mexPrintf("%d calls to nufft1d.mw:238\n", mexprofrecord_[6]);
+        mexPrintf("%d calls to nufft1d.mw:282\n", mexprofrecord_[7]);
+        mexPrintf("%d calls to nufft1d.mw:322\n", mexprofrecord_[8]);
+        mexPrintf("%d calls to nufft1d.mw:363\n", mexprofrecord_[9]);
     } else if (strcmp(id, "*profile log*") == 0) {
         FILE* logfp;
         if (nrhs != 2 || mxGetString(prhs[1], id, sizeof(id)) != 0)
@@ -1015,6 +1442,9 @@ void mexFunction(int nlhs, mxArray* plhs[],
         fprintf(logfp, "%d calls to nufft1d.mw:160\n", mexprofrecord_[4]);
         fprintf(logfp, "%d calls to nufft1d.mw:198\n", mexprofrecord_[5]);
         fprintf(logfp, "%d calls to nufft1d.mw:238\n", mexprofrecord_[6]);
+        fprintf(logfp, "%d calls to nufft1d.mw:282\n", mexprofrecord_[7]);
+        fprintf(logfp, "%d calls to nufft1d.mw:322\n", mexprofrecord_[8]);
+        fprintf(logfp, "%d calls to nufft1d.mw:363\n", mexprofrecord_[9]);
         fclose(logfp);
     } else
         mexErrMsgTxt("Unknown identifier");
