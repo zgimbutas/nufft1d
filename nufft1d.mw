@@ -239,3 +239,126 @@ ier=0;
 
 
 
+@function [fk,ier]=nufft1d1v(nvec,nj,xj,cj,iflag,eps,ms)
+%NUFFT1D1V: Nonuniform FFT in R^1 - Type 1, vectorized
+%
+%  [FK,IER] = NUFFT1D1V(NVEC,NJ,XJ,CJ,IFLAG,EPS,MS);
+%
+%                 1  nj
+%     fk(k1,l) = -- SUM cj(j,l) exp(+/-i k1 xj(j)) 
+%                nj j=1
+%
+%     for -ms/2 <= k1 <= (ms-1)/2
+%     for 1 <= l <= nvec
+%
+%     If (iflag .ge.0) the + sign is used in the exponential.
+%     If (iflag .lt.0) the - sign is used in the exponential.
+%
+%  Input parameters:
+%
+%     nvec   number of vectors to transform  (integer)
+%     nj     number of sources   (integer)
+%     xj     location of sources (real *8)
+%
+%            on interval [-pi,pi].
+%
+%     cj     strengths of sources (complex *16)
+%     iflag  determines sign of FFT (see above)
+%     eps    precision request  (between 1.0e-15 and 1.0e-1)
+%     ms     number of Fourier modes computed (-ms/2 to (ms-1)/2 )
+%                 
+%  Output parameters:
+%
+%     fk     Fourier transform values (complex *16)
+%     ier    error return code   
+%            ier = 0  => normal execution.
+%            ier = 1  => precision eps requested is out of range.
+%
+%
+
+fk=zeros(ms,nvec)+1i*zeros(ms,nvec);
+ier=0;
+
+# FORTRAN nufft1d1vf90(int[1] nvec, int[1] nj, double[] xj, dcomplex[] cj, int[1] iflag, double[1] eps, int[1] ms, inout dcomplex[] fk, inout int[1] ier);
+
+
+@function [cj,ier]=nufft1d2v(nvec,nj,xj,iflag,eps,ms,fk)
+%NUFFT1D2V: Nonuniform FFT in R^1 - Type 2, vectorized
+%
+%  [CJ,IER] = NUFFT1D2V(NVEC,NJ,XJ,IFLAG,EPS,MS,FK);
+%
+%     cj(j,l) = SUM   fk(k1,l) exp(+/-i k1 xj(j)) 
+%                k1  
+%                            for j = 1,...,nj
+%                            for l = 1,...,nvec
+%
+%     where -ms/2 <= k1 <= (ms-1)/2
+%
+%     If (iflag .ge.0) the + sign is used in the exponential.
+%     If (iflag .lt.0) the - sign is used in the exponential.
+%
+%  Input parameters:
+%
+%     nvec   number of vectors to transform  (integer)
+%     nj     number of output values   (integer)
+%     xj     location of output values (real *8 array)
+%     iflag  determines sign of FFT (see above)
+%     eps    precision request  (between 1.0e-15 and 1.0e-1)
+%     ms     number of Fourier modes given  [ -ms/2: (ms-1)/2 ]
+%     fk     Fourier coefficient values (complex *16 array)
+%
+%  Output parameters:
+%
+%     cj     output values (complex *16 array)
+%     ier    error return code   
+%            ier = 0  => normal execution.
+%            ier = 1  => precision eps requested is out of range.
+%
+%
+
+cj=zeros(nj,nvec)+1i*zeros(nj,nvec);
+ier=0;
+
+# FORTRAN nufft1d2vf90(int[1] nvec, int[1] nj, double[] xj, inout dcomplex[] cj, int[1] iflag, double[1] eps, int[1] ms, dcomplex[] fk, inout int[1] ier);
+
+
+@function [fk,ier]=nufft1d3v(nvec,nj,xj,cj,iflag,eps,nk,sk)
+%NUFFT1D3V: Nonuniform FFT in R^1 - Type 3, vectorized
+%
+%  [FK,IER] = NUFFT1D3V(NVEC,NJ,XJ,CJ,IFLAG,EPS,NK,SK);
+%
+%                  nj
+%     fk(k,l)  =  SUM cj(j) exp(+/-i s(k) xj(j,l)) 
+%                 j=1
+%
+%     If (iflag .ge.0) the + sign is used in the exponential.
+%     If (iflag .lt.0) the - sign is used in the exponential.
+%
+%  Input parameters:
+%
+%     nvec   number of vectors to transform  (integer)
+%     nj     number of sources   (integer)
+%     xj     location of sources (real *8)
+%
+%            on interval [-pi,pi].
+%
+%     cj     strengths of sources (complex *16)
+%     iflag  determines sign of FFT (see above)
+%     eps    precision request  (between 1.0e-15 and 1.0e-1)
+%     nk     number of (noninteger) Fourier modes computed
+%     sk     k-values (locations) of desired Fourier modes
+%                 
+%  Output parameters:
+%
+%     fk     Fourier transform values (complex *16)
+%     ier    error return code   
+%            ier = 0  => normal execution.
+%            ier = 1  => precision eps requested is out of range.
+%
+%
+
+fk=zeros(nk,nvec)+1i*zeros(nk,nvec);
+ier=0;
+
+# FORTRAN nufft1d3vf90(int[1] nvec, int[1] nj, double[] xj, dcomplex[] cj, int[1] iflag, double[1] eps, int[1] nk, double[] sk, inout dcomplex[] fk, inout int[1] ier);
+
