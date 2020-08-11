@@ -362,3 +362,304 @@ ier=0;
 
 # FORTRAN nufft1d3vf90(int[1] nvec, int[1] nj, double[] xj, dcomplex[] cj, int[1] iflag, double[1] eps, int[1] nk, double[] sk, inout dcomplex[] fk, inout int[1] ier);
 
+
+
+@function fk=dircost1d1(nj,xj,cj,iflag,ms)
+%DIRCOST1D1: Direct (slow) computation of nonuniform FFT in R^1 - Type 1.
+%
+%  FK = DIRCOST1D1(NJ,XJ,CJ,IFLAG,MS);
+%
+%               1  nj
+%     fk(k1) = -- SUM cj(j) cos(k1 xj(j)) 
+%              nj j=1
+%
+%     for 0 <= k1 <= ms/2
+%
+%     If (iflag .ge.0) the + sign is used in the exponential.
+%     If (iflag .lt.0) the - sign is used in the exponential.
+%
+%  Input parameters:
+%
+%     nj     number of sources   (integer)
+%     xj     location of sources (real *8)
+%
+%            on interval [-pi,pi].
+%
+%     cj     strengths of sources (real *8)
+%     iflag  determines sign of FFT (see above)
+%     ms     number of Fourier modes computed (0 to ms/2 )
+%                 
+%  Output parameters:
+%
+%     fk     Fourier transform values (real *8)
+%
+%
+
+fk=zeros(ms/2+1,1);
+
+# FORTRAN dircost1d1(int[1] nj, double[] xj, double[] cj, int[1] iflag, int[1] ms, inout double[] fk);
+
+
+@function cj=dircost1d2(nj,xj,iflag,ms,fk)
+%DIRCOST1D2: Direct (slow) computation of nonuniform FFT in R^1 - Type 2.
+%
+%  CJ = DIRCOST1D2(NJ,XJ,IFLAG,MS,FK);
+%
+%     cj(j) = SUM   fk(k1) cos(k1 xj(j)) 
+%             k1  
+%                            for j = 1,...,nj
+%
+%     where 0 <= k1 <= ms/2
+%
+%     If (iflag .ge.0) the + sign is used in the exponential.
+%     If (iflag .lt.0) the - sign is used in the exponential.
+%
+%  Input parameters:
+%
+%     nj     number of output values   (integer)
+%     xj     location of output values (real *7 array)
+%     iflag  determines sign of FFT (see above)
+%     ms     number of Fourier modes given  [ 0: ms/2 ]
+%     fk     Fourier coefficient values (real *8 array)
+%
+%  Output parameters:
+%
+%     cj     output values (real *8 array)
+%
+%
+
+cj=zeros(nj,1);
+
+# FORTRAN dircost1d2(int[1] nj, double[] xj, inout double[] cj, int[1] iflag, int[1] ms, double[] fk);
+
+
+@function [fk,ier]=nucost1d1(nj,xj,cj,iflag,eps,ms)
+%NUCOST1D1: Nonuniform FFT in R^1 - Type 1.
+%
+%  [FK,IER] = NUCOST1D1(NJ,XJ,CJ,IFLAG,EPS,MS);
+%
+%               1  nj
+%     fk(k1) = -- SUM cj(j) cos(k1 xj(j)) 
+%              nj j=1
+%
+%     for 0 <= k1 <= ms/2
+%
+%     If (iflag .ge.0) the + sign is used in the exponential.
+%     If (iflag .lt.0) the - sign is used in the exponential.
+%
+%  Input parameters:
+%
+%     nj     number of sources   (integer)
+%     xj     location of sources (real *8)
+%
+%            on interval [-pi,pi].
+%
+%     cj     strengths of sources (real *8)
+%     iflag  determines sign of FFT (see above)
+%     eps    precision request  (between 1.0e-15 and 1.0e-1)
+%     ms     number of Fourier modes computed (0 to ms/2 )
+%                 
+%  Output parameters:
+%
+%     fk     Fourier transform values (real *8)
+%     ier    error return code   
+%            ier = 0  => normal execution.
+%            ier = 1  => precision eps requested is out of range.
+%
+%
+
+fk=zeros(ms/2+1,1);
+ier=0;
+
+# FORTRAN nucost1d1f90(int[1] nj, double[] xj, double[] cj, int[1] iflag, double[1] eps, int[1] ms, inout double[] fk, inout int[1] ier);
+
+
+@function [cj,ier]=nucost1d2(nj,xj,iflag,eps,ms,fk)
+%NUCOST1D2: Nonuniform FFT in R^1 - Type 2.
+%
+%  [CJ,IER] = NUCOST1D2(NJ,XJ,IFLAG,EPS,MS,FK);
+%
+%     cj(j) = SUM   fk(k1) cos(k1 xj(j)) 
+%             k1  
+%                            for j = 1,...,nj
+%
+%     where 0 <= k1 <= ms/2
+%
+%     If (iflag .ge.0) the + sign is used in the exponential.
+%     If (iflag .lt.0) the - sign is used in the exponential.
+%
+%  Input parameters:
+%
+%     nj     number of output values   (integer)
+%     xj     location of output values (real *8 array)
+%     iflag  determines sign of FFT (see above)
+%     eps    precision request  (between 1.0e-15 and 1.0e-1)
+%     ms     number of Fourier modes given  [ 0: ms/2 ]
+%     fk     Fourier coefficient values (real *8 array)
+%
+%  Output parameters:
+%
+%     cj     output values (real *8 array)
+%     ier    error return code   
+%            ier = 0  => normal execution.
+%            ier = 1  => precision eps requested is out of range.
+%
+%
+
+cj=zeros(nj,1);
+ier=0;
+
+# FORTRAN nucost1d2f90(int[1] nj, double[] xj, inout double[] cj, int[1] iflag, double[1] eps, int[1] ms, double[] fk, inout int[1] ier);
+
+
+
+
+
+@function fk=dirsint1d1(nj,xj,cj,iflag,ms)
+%DIRSINT1D1: Direct (slow) computation of nonuniform FFT in R^1 - Type 1.
+%
+%  FK = DIRSINT1D1(NJ,XJ,CJ,IFLAG,MS);
+%
+%               1  nj
+%     fk(k1) = -- SUM cj(j) sin(k1 xj(j)) 
+%              nj j=1
+%
+%     for 1 <= k1 <= (ms-1)/2
+%
+%     If (iflag .ge.0) the + sign is used in the exponential.
+%     If (iflag .lt.0) the - sign is used in the exponential.
+%
+%  Input parameters:
+%
+%     nj     number of sources   (integer)
+%     xj     location of sources (real *8)
+%
+%            on interval [-pi,pi].
+%
+%     cj     strengths of sources (real *8)
+%     iflag  determines sign of FFT (see above)
+%     ms     number of Fourier modes computed (1 to (ms-1)/2 )
+%                 
+%  Output parameters:
+%
+%     fk     Fourier transform values (real *8)
+%
+%
+
+fk=zeros((ms-1)/2,1);
+
+# FORTRAN dirsint1d1(int[1] nj, double[] xj, double[] cj, int[1] iflag, int[1] ms, inout double[] fk);
+
+
+@function cj=dirsint1d2(nj,xj,iflag,ms,fk)
+%DIRSINT1D2: Direct (slow) computation of nonuniform FFT in R^1 - Type 2.
+%
+%  CJ = DIRSINT1D2(NJ,XJ,IFLAG,MS,FK);
+%
+%     cj(j) = SUM   fk(k1) sin(k1 xj(j)) 
+%             k1  
+%                            for j = 1,...,nj
+%
+%     where 1 <= k1 <= (ms-1)/2
+%
+%     If (iflag .ge.0) the + sign is used in the exponential.
+%     If (iflag .lt.0) the - sign is used in the exponential.
+%
+%  Input parameters:
+%
+%     nj     number of output values   (integer)
+%     xj     location of output values (real *7 array)
+%     iflag  determines sign of FFT (see above)
+%     ms     number of Fourier modes given  [ 1: (ms-1)/2 ]
+%     fk     Fourier coefficient values (real *8 array)
+%
+%  Output parameters:
+%
+%     cj     output values (real *8 array)
+%
+%
+
+cj=zeros(nj,1);
+
+# FORTRAN dirsint1d2(int[1] nj, double[] xj, inout double[] cj, int[1] iflag, int[1] ms, double[] fk);
+
+
+@function [fk,ier]=nusint1d1(nj,xj,cj,iflag,eps,ms)
+%NUSINT1D1: Nonuniform FFT in R^1 - Type 1.
+%
+%  [FK,IER] = NUSINT1D1(NJ,XJ,CJ,IFLAG,EPS,MS);
+%
+%               1  nj
+%     fk(k1) = -- SUM cj(j) sin(k1 xj(j)) 
+%              nj j=1
+%
+%     for 1 <= k1 <= (ms-1)/2
+%
+%     If (iflag .ge.0) the + sign is used in the exponential.
+%     If (iflag .lt.0) the - sign is used in the exponential.
+%
+%  Input parameters:
+%
+%     nj     number of sources   (integer)
+%     xj     location of sources (real *8)
+%
+%            on interval [-pi,pi].
+%
+%     cj     strengths of sources (real *8)
+%     iflag  determines sign of FFT (see above)
+%     eps    precision request  (between 1.0e-15 and 1.0e-1)
+%     ms     number of Fourier modes computed (1 to (ms-2)/2 )
+%                 
+%  Output parameters:
+%
+%     fk     Fourier transform values (real *8)
+%     ier    error return code   
+%            ier = 0  => normal execution.
+%            ier = 1  => precision eps requested is out of range.
+%
+%
+
+fk=zeros((ms-1)/2,1);
+ier=0;
+
+# FORTRAN nusint1d1f90(int[1] nj, double[] xj, double[] cj, int[1] iflag, double[1] eps, int[1] ms, inout double[] fk, inout int[1] ier);
+
+
+@function [cj,ier]=nusint1d2(nj,xj,iflag,eps,ms,fk)
+%NUSINT1D2: Nonuniform FFT in R^1 - Type 2.
+%
+%  [CJ,IER] = NUSINT1D2(NJ,XJ,IFLAG,EPS,MS,FK);
+%
+%     cj(j) = SUM   fk(k1) sin(k1 xj(j)) 
+%             k1  
+%                            for j = 1,...,nj
+%
+%     where 0 <= k1 <= ms/2
+%
+%     If (iflag .ge.0) the + sign is used in the exponential.
+%     If (iflag .lt.0) the - sign is used in the exponential.
+%
+%  Input parameters:
+%
+%     nj     number of output values   (integer)
+%     xj     location of output values (real *8 array)
+%     iflag  determines sign of FFT (see above)
+%     eps    precision request  (between 1.0e-15 and 1.0e-1)
+%     ms     number of Fourier modes given  [ 1: (ms-1)/2 ]
+%     fk     Fourier coefficient values (real *8 array)
+%
+%  Output parameters:
+%
+%     cj     output values (real *8 array)
+%     ier    error return code   
+%            ier = 0  => normal execution.
+%            ier = 1  => precision eps requested is out of range.
+%
+%
+
+cj=zeros(nj,1);
+ier=0;
+
+# FORTRAN nusint1d2f90(int[1] nj, double[] xj, inout double[] cj, int[1] iflag, double[1] eps, int[1] ms, double[] fk, inout int[1] ier);
+
+
