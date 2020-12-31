@@ -1,8 +1,8 @@
-cc Copyright (C) 2004-2009: Leslie Greengard and June-Yub Lee
+cc Copyright (C) 2004-2009: Leslie Greengard and June-Yub Lee 
 cc Contact: greengard@cims.nyu.edu
-cc
+cc 
 cc This software is being released under a FreeBSD license
-cc (see COPYING in this directory).
+cc (see license.txt in this directory). 
 c***********************************************************************
       subroutine dirft1d1(nj,xj,cj, iflag, ms,fk)
       implicit none
@@ -13,7 +13,7 @@ c ----------------------------------------------------------------------
 c     direct computation of nonuniform FFT
 c
 c                  1  nj
-c     fk(k1)    = -- SUM cj(j) exp(+/-i k1 xj(j))
+c     fk(k1)    = -- SUM cj(j) exp(+/-i k1 xj(j)) 
 c                 nj j=1
 c
 c     for -ms/2 <= k1 <= (ms-1)/2
@@ -64,8 +64,8 @@ c***********************************************************************
 c ----------------------------------------------------------------------
 c     direct computation of nonuniform FFT
 c
-c     cj(j) = SUM   fk(k1) exp(+/-i k1 xj(j))
-c             k1
+c     cj(j) = SUM   fk(k1) exp(+/-i k1 xj(j)) 
+c             k1  
 c                            for j = 1,...,nj
 c
 c     where -ms/2 <= k1 <= (ms-1)/2
@@ -109,8 +109,8 @@ c ----------------------------------------------------------------------
 c     direct computation of nonuniform FFT
 c
 c              nj
-c     fk(k) = SUM cj(j) exp(+/-i s(k) xj(j))
-c             j=1
+c     fk(k) = SUM cj(j) exp(+/-i s(k) xj(j)) 
+c             j=1                   
 c
 c                    for k = 1, ..., nk
 c
@@ -241,13 +241,13 @@ c***********************************************************************
       real*8 xj(nj)
       real*8 cj(nj), fk(1:(ms-1)/2)
 c ----------------------------------------------------------------------
-c     direct computation of nonuniform cos FFT
+c     direct computation of nonuniform sin FFT
 c
 c                  1  nj
 c     fk(k1)    = -- SUM cj(j) sin(k1 xj(j)) 
 c                 nj j=1
 c
-c     for 0 <= k1 <= ms/2
+c     where 1 <= k1 <= (ms-1)/2
 c
 c     If (iflag .ge.0) the + sign is used in the exponential.
 c     If (iflag .lt.0) the - sign is used in the exponential.
@@ -295,7 +295,7 @@ c     cj(j) = SUM   fk(k1) sin(k1 xj(j))
 c             k1  
 c                            for j = 1,...,nj
 c
-c     where 0 <= k1 <= ms/2
+c     where 1 <= k1 <= (ms-1)/2
 c
 c
 c     If (iflag .ge.0) the + sign is used in the exponential.

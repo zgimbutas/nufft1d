@@ -546,7 +546,7 @@ ier=0;
 %
 %
 
-fk=zeros((ms-1)/2,1);
+fk=zeros(floor((ms-1)/2),1);
 
 # FORTRAN dirsint1d1(int[1] nj, double[] xj, double[] cj, int[1] iflag, int[1] ms, inout double[] fk);
 
@@ -608,7 +608,7 @@ cj=zeros(nj,1);
 %     cj     strengths of sources (real *8)
 %     iflag  determines sign of FFT (see above)
 %     eps    precision request  (between 1.0e-15 and 1.0e-1)
-%     ms     number of Fourier modes computed (1 to (ms-2)/2 )
+%     ms     number of Fourier modes computed (1 to (ms-1)/2 )
 %                 
 %  Output parameters:
 %
@@ -619,7 +619,7 @@ cj=zeros(nj,1);
 %
 %
 
-fk=zeros((ms-1)/2,1);
+fk=zeros(floor((ms-1)/2),1);
 ier=0;
 
 # FORTRAN nusint1d1f90(int[1] nj, double[] xj, double[] cj, int[1] iflag, double[1] eps, int[1] ms, inout double[] fk, inout int[1] ier);
@@ -634,7 +634,7 @@ ier=0;
 %             k1  
 %                            for j = 1,...,nj
 %
-%     where 0 <= k1 <= ms/2
+%     for 1 <= k1 <= (ms-1)/2
 %
 %     If (iflag .ge.0) the + sign is used in the exponential.
 %     If (iflag .lt.0) the - sign is used in the exponential.

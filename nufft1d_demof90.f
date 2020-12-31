@@ -1,8 +1,8 @@
-cc Copyright (C) 2004-2009: Leslie Greengard and June-Yub Lee
+cc Copyright (C) 2004-2009: Leslie Greengard and June-Yub Lee 
 cc Contact: greengard@cims.nyu.edu
-cc
+cc 
 cc This software is being released under a FreeBSD license
-cc (see COPYING in this directory).
+cc (see license.txt in this directory).
 c
       program testfft
       implicit none
@@ -34,7 +34,8 @@ c     --------------------------------------------------
 c
       iflag = 1
       print*,' Start 1D testing: ', ' nj =',nj, ' ms =',ms
-      do i = 1,4
+      do i = 0,3
+         if (i.eq.0) eps=1d-2
          if (i.eq.1) eps=1d-4
          if (i.eq.2) eps=1d-8
          if (i.eq.3) eps=1d-12
@@ -76,7 +77,7 @@ c     -----------------------
          enddo
          call dirft1d3(nj,xj,cj,iflag, ms,sk,fk0)
          call nufft1d3f90(nj,xj,cj,iflag,eps, ms,sk,fk1,ier)
-         call errcomp(cj0,cj1,nj,err)
+         call errcomp(fk0,fk1,ms,err)
          print *,' ier = ',ier
          print *,' type 3 error = ',err
       enddo

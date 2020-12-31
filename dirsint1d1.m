@@ -29,7 +29,7 @@ function fk=dirsint1d1(nj,xj,cj,iflag,ms)
 %
 %
 
-fk=zeros((ms-1)/2,1);
+fk=zeros(floor((ms-1)/2),1);
 
 mex_id_ = 'dirsint1d1(i int[x], i double[], i double[], i int[x], i int[x], io double[])';
 [fk] = nufft1d(mex_id_, nj, xj, cj, iflag, ms, fk, 1, 1, 1);

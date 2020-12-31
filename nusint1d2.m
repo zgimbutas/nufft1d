@@ -7,7 +7,7 @@ function [cj,ier]=nusint1d2(nj,xj,iflag,eps,ms,fk)
 %             k1  
 %                            for j = 1,...,nj
 %
-%     where 0 <= k1 <= ms/2
+%     for 1 <= k1 <= (ms-1)/2
 %
 %     If (iflag .ge.0) the + sign is used in the exponential.
 %     If (iflag .lt.0) the - sign is used in the exponential.

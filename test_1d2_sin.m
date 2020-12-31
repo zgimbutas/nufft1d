@@ -2,7 +2,7 @@ nj = 10000;
 ms = 21000;
 
 xj = sort((rand(nj,1)*2-1)*pi);
-fk = randn((ms-1)/2,1);
+fk = randn(floor((ms-1)/2),1);
 
 %xj = [0:nj-1]/nj * 2*pi;
 %fk = zeros(ms/2+1,1);

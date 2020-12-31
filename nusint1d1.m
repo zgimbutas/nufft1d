@@ -22,7 +22,7 @@ function [fk,ier]=nusint1d1(nj,xj,cj,iflag,eps,ms)
 %     cj     strengths of sources (real *8)
 %     iflag  determines sign of FFT (see above)
 %     eps    precision request  (between 1.0e-15 and 1.0e-1)
-%     ms     number of Fourier modes computed (1 to (ms-2)/2 )
+%     ms     number of Fourier modes computed (1 to (ms-1)/2 )
 %                 
 %  Output parameters:
 %
@@ -33,7 +33,7 @@ function [fk,ier]=nusint1d1(nj,xj,cj,iflag,eps,ms)
 %
 %
 
-fk=zeros((ms-1)/2,1);
+fk=zeros(floor((ms-1)/2),1);
 ier=0;
 
 mex_id_ = 'nusint1d1f90(i int[x], i double[], i double[], i int[x], i double[x], i int[x], io double[], io int[x])';

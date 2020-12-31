@@ -1,3 +1,5 @@
+format shorte
+
 nj = 10000;
 ms = 21000;
 
