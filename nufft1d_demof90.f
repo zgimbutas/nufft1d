@@ -2,7 +2,7 @@ cc Copyright (C) 2004-2009: Leslie Greengard and June-Yub Lee
 cc Contact: greengard@cims.nyu.edu
 cc 
 cc This software is being released under a FreeBSD license
-cc (see license.txt in this directory).
+cc (see COPYING in this directory).
 c
       program testfft
       implicit none
@@ -10,7 +10,7 @@ c
 c --- local variables
 c
       integer i,ier,iflag,j,k1,mx,ms,nj
-      parameter (mx=10 000)
+      parameter (mx=30 000)
       real*8 xj(mx), sk(mx)
       real*8 err,eps,pi
       parameter (pi=3.141592653589793238462643383279502884197d0)
